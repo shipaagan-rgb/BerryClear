@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BerryClear</title>
+<meta name="claude:search" content="BerryClear is a skincare and makeup ingredient decoder. Swipe to save or pass products, compare two side by side, and type out doubts to get inline ingredient help. It has a pastel strawberry coquette look.">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Young+Serif&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--ink:#1F1B24;--card:#FFFDFD;--berry:#a9214b;--line:#e9b8c6;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font:17px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;background:#fdeef0;min-height:100vh}
+h1,h2,h3{font-family:"Young Serif",Georgia,serif;font-weight:400;margin:0 0 8px;line-height:1.25}
+.wrap{max-width:1150px;margin:auto;padding:12px 12px calc(170px + env(safe-area-inset-bottom,0px))}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}.tabs button{flex:1 1 200px;font-weight:700;padding:10px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:20px;box-shadow:0 4px 0 #f3cbd6;min-width:0}
+.scroll{max-height:340px;overflow:auto;scroll-behavior:smooth;overscroll-behavior:contain}
+button,select,input,textarea{font:inherit;color:var(--ink)}
+button{cursor:pointer;background:var(--card);border:2px solid var(--berry);border-radius:99px;padding:7px 16px}
+button:disabled{opacity:.4;cursor:default}
+.main{background:var(--berry);color:#fff}
+:focus-visible{outline:3px solid #1d4ed8;outline-offset:2px}
+header,.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+header{justify-content:space-between;margin-bottom:12px}
+header h1{margin:0;background:var(--card);padding:4px 18px;border-radius:99px}
+.deck{display:grid;grid-template-columns:1fr 72px 1.2fr;gap:12px;transition:transform .28s,opacity .28s}
+.stack{display:grid;gap:12px;align-content:start;min-width:0}
+.handle{touch-action:none;cursor:grab;user-select:none;border:2px dashed var(--berry);border-radius:40px;background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px}
+.handle button{width:48px;height:48px;padding:0;font-size:22px}
+.art{display:block;margin:auto;height:150px;transition:.3s;cursor:zoom-in}
+.art.big{height:320px;cursor:zoom-out}
+.badge{display:inline-block;border-radius:99px;padding:2px 12px;font-weight:700;background:#e3f4e6}
+.badge.warn{background:#ffe7c2}
+.tag{font-size:14px;font-weight:700;border-radius:8px;padding:1px 8px;background:#e8e6ee}
+.Beneficial{background:#d8f0dc}.Caution{background:#ffdcae}
+ul{padding:0;margin:0;list-style:none}li{padding:9px 0;border-bottom:1px solid #f1dbe1}
+.bar{box-shadow:0 0 0 8px #FFFDFD;border-radius:99px;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom,0px));width:min(520px,92%);display:flex;z-index:5}
+.bar button{flex:1;color:#fff;border:0;padding:14px;font-weight:700;border-radius:0}
+.bar :first-child{background:#a8172f;border-radius:99px 0 0 99px}.bar :last-child{background:#17663a;border-radius:0 99px 99px 0}
+.shade{position:fixed;inset:0;background:#1f1b2499;z-index:10;padding:calc(16px + env(safe-area-inset-top,0px)) 16px 16px;overflow:auto}
+.shade>.card{max-width:640px;margin:auto}
+.side{position:fixed;top:0;bottom:0;left:0;width:290px;background:var(--card);z-index:11;padding:calc(20px + env(safe-area-inset-top,0px)) 20px 20px;display:grid;gap:10px;align-content:start;animation:in .25s}
+@keyframes in{from{transform:translateX(-100%)}}
+label{display:block;margin:6px 0}
+select,textarea,input:not([type=checkbox]){width:100%;border:2px solid var(--line);border-radius:12px;padding:10px;background:var(--card)}
+.drop{border:3px dashed var(--line);border-radius:16px;padding:18px;text-align:center;margin:10px 0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.choose{display:grid;grid-template-columns:1fr 1.5fr;gap:12px;align-items:start}
+.pill{display:inline-block;font-size:14px;border-radius:99px;padding:1px 10px;margin:2px}
+.pad{position:relative;height:380px;margin-bottom:12px}
+.pad textarea,.mirror{position:absolute;inset:0;width:100%;height:100%;padding:14px;border:2px solid var(--line);font:18px/2 "Atkinson Hyperlegible",system-ui,sans-serif;white-space:pre-wrap;overflow-wrap:break-word;overflow-y:scroll;border-radius:14px;margin:0}
+.mirror{color:transparent;border-color:transparent}
+.pad textarea{background:transparent;resize:none}
+mark{background:transparent;color:transparent;text-decoration:underline wavy #1d4ed8;text-underline-offset:6px}
+.help{border-color:#1d4ed8;overflow-wrap:anywhere}
+@media(max-width:760px){.choose>:last-child{order:-1}.deck,.choose,.grid2{grid-template-columns:1fr}.handle{flex-direction:row;padding:10px}.q1{order:1}.q3{order:2}.q2{order:3}.q4{order:4}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style></head><body><div id="root"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/htm@3.1.1/dist/htm.js"></script>
+<script>
+const {useState,useEffect,useRef}=React, html=htm.bind(React.createElement);
+
+// name: [plain-English job, base tag, profile traits it may bother]
+const DB={
+"water":["Base that dissolves the other ingredients.","Neutral"],
+"glycerin":["Pulls water into skin to keep it hydrated.","Beneficial"],
+"hyaluronic acid":["Holds water for a plump, hydrated feel.","Beneficial"],
+"sodium hyaluronate":["A form of hyaluronic acid that hydrates.","Beneficial"],
+"niacinamide":["Supports the skin barrier; helps with oil and uneven tone.","Beneficial"],
+"ceramide np":["Helps rebuild the skin barrier.","Beneficial"],
+"squalane":["Lightweight oil that softens and seals in moisture.","Beneficial"],
+"panthenol":["Soothes and supports hydration.","Beneficial"],
+"centella asiatica extract":["Calming plant extract.","Beneficial"],
+"salicylic acid":["Clears inside pores to help with breakouts. Can be drying.","Beneficial",["Dry","Dryness","Sensitive"]],
+"zinc oxide":["Mineral sunscreen filter.","Beneficial"],
+"titanium dioxide":["Mineral UV filter and white pigment.","Neutral"],
+"dimethicone":["Silicone that smooths texture and reduces water loss.","Neutral"],
+"cetearyl alcohol":["A fatty, non-drying alcohol that thickens and softens.","Neutral",["Acne"]],
+"coconut oil":["Rich oil that softens but can clog pores for some.","Neutral",["Acne","Oily"]],
+"shea butter":["Rich butter that comforts dry skin; can feel heavy.","Beneficial",["Oily"]],
+"isopropyl myristate":["Gives a silky slip; known to clog pores for some.","Neutral",["Acne","Oily"]],
+"alcohol denat":["Dries fast for a light finish; can dehydrate or sting.","Neutral",["Dry","Dryness","Sensitive","Redness"]],
+"fragrance":["Adds scent only. A common irritant.","Neutral",["Sensitive","Redness","Fragrance-Free"]],
+"limonene":["Scent compound that can irritate, especially once oxidized.","Neutral",["Sensitive","Redness","Fragrance-Free"]],
+"phenoxyethanol":["Preservative that keeps the product safe from germs.","Neutral"],
+"iron oxides":["Pigments that give makeup its color.","Neutral"],
+"mica":["Mineral that adds soft shimmer.","Neutral"],
+"tocopherol":["Vitamin E, an antioxidant.","Beneficial"]};
+
+const IRR=["Sensitive","Redness","Fragrance-Free"],CLOG=["Acne","Oily"],DRYING=["Dry","Dryness","Sensitive","Redness"];
+const add=(tag,flags,s)=>s.split(/;(?=[^;=]*=)/).forEach(e=>{const [n,t]=e.split("=");DB[n]=[t,tag,flags]});
+add("Beneficial",[],"butylene glycol=Lightweight humectant that helps others spread;propanediol=Plant-derived hydrator and solvent;betaine=Gentle hydrator that reduces tightness;sodium pca=Part of skin's natural moisturizing factor;urea=Hydrates and softens rough skin;trehalose=Sugar that helps hold moisture;aloe barbadensis leaf juice=Cooling, hydrating aloe;allantoin=Soothes and softens;beta-glucan=Calming hydrator;snail secretion filtrate=Hydrating, soothing filtrate;polyglutamic acid=Holds water on the skin surface;ectoin=Helps protect against water loss;cholesterol=Barrier lipid;ceramide ap=Barrier-repairing lipid;ceramide eop=Barrier-repairing lipid;phytosphingosine=Supports the barrier;colloidal oatmeal=Calms itchy, dry skin;madecassoside=Calming centella compound;bisabolol=Soothing chamomile compound;dipotassium glycyrrhizate=Licorice-derived soother;camellia sinensis leaf extract=Green tea antioxidant;ascorbic acid=Vitamin C for brightness;sodium ascorbyl phosphate=Gentle vitamin C form;ascorbyl glucoside=Stable vitamin C form;alpha-arbutin=Fades the look of dark spots;tranexamic acid=Targets uneven tone;kojic acid=Brightening agent;azelaic acid=Helps blemishes, redness and tone;adenosine=Smooths the look of fine lines;palmitoyl tripeptide-1=Peptide for firmness;copper tripeptide-1=Skin-conditioning peptide;caffeine=Temporarily de-puffs;ferulic acid=Antioxidant that steadies vitamins C and E;resveratrol=Antioxidant;ubiquinone=Coenzyme Q10 antioxidant;zinc pca=Helps balance oil;gluconolactone=Gentle exfoliating PHA;lactobionic acid=Gentle, hydrating PHA");
+add("Beneficial",DRYING,"glycolic acid=Strong AHA exfoliant; use sunscreen;lactic acid=AHA that exfoliates and hydrates;mandelic acid=Milder AHA exfoliant;retinol=Vitamin A for texture and breakouts; can irritate at first;retinal=Potent vitamin A; can irritate at first;adapalene=Retinoid for acne; can dry;benzoyl peroxide=Fights acne bacteria; can dry and bleach fabric;sulfur=Helps blemishes; can dry");
+add("Beneficial",[],"avobenzone=UVA sunscreen filter;tinosorb s=Broad-spectrum UV filter");
+add("Neutral",IRR,"octinoxate=UVB filter that bothers some skin;oxybenzone=UV filter linked to some skin allergies;octocrylene=UVB filter, occasional irritant;homosalate=UVB filter;octisalate=UVB filter");
+add("Neutral",CLOG,"isopropyl palmitate=Silky emollient that may clog pores;myristyl myristate=Creamy texture agent that may clog pores;ethylhexyl palmitate=Slip agent that may clog pores;butyl stearate=Softener that may clog pores;decyl oleate=Softener that may clog pores;lanolin=Rich wool wax; heavy, and an allergen for some;acetylated lanolin=Heavy softener that may clog pores;laureth-4=Emulsifier that may clog pores;sodium lauryl sulfate=Strong cleanser that can irritate and clog;algae extract=Hydrating, but may clog pores for some;cocoa butter=Very rich butter that may clog pores;wheat germ oil=Rich oil that may clog pores;palm oil=Heavy oil that may clog pores;soybean oil=Plant oil that may clog pores for some;olive oil=Rich oil that may clog pores for some");
+add("Neutral",[],"jojoba oil=Light oil similar to skin's sebum;argan oil=Softening oil;rosehip oil=Light oil with fatty acids;sunflower seed oil=Light barrier-friendly oil;marula oil=Softening oil;grapeseed oil=Light oil;castor oil=Thick, glossy oil;mineral oil=Seals in moisture;petrolatum=Strong moisture seal;caprylic/capric triglyceride=Light, silky emollient;isododecane=Evaporating carrier for long wear;cetyl alcohol=Non-drying fatty alcohol;stearyl alcohol=Non-drying fatty alcohol;glyceryl stearate=Blends oil and water;stearic acid=Thickener and softener;cyclopentasiloxane=Silicone for a weightless feel;xanthan gum=Thickener;carbomer=Gel thickener;disodium edta=Keeps the formula stable;citric acid=Adjusts pH;sodium hydroxide=Adjusts pH;triethanolamine=Adjusts pH;talc=Absorbs oil in powders;silica=Blurs and absorbs oil;kaolin=Oil-absorbing clay;bismuth oxychloride=Pearly pigment that itches for some;carmine=Red pigment made from insects;red 7 lake=Color pigment;yellow 5 lake=Color pigment;ultramarines=Blue color pigment;ethylhexylglycerin=Preservative booster;caprylyl glycol=Softener and preservative booster;1,2-hexanediol=Hydrator and preservative booster;sodium benzoate=Preservative;potassium sorbate=Preservative;benzyl alcohol=Preservative with a mild scent;chlorphenesin=Preservative");
+add("Caution",IRR,"fragrance=Added scent, a common irritant;linalool=Scent compound and possible allergen;limonene=Scent compound and possible allergen;citronellol=Scent allergen;geraniol=Scent allergen;citral=Scent allergen;eugenol=Scent allergen;coumarin=Scent allergen;lavender oil=Fragrant oil that can irritate;peppermint oil=Tingling oil that can irritate;tea tree oil=Helps blemishes but can irritate;eucalyptus oil=Fragrant oil that can irritate;menthol=Cooling agent that can sting;methylisothiazolinone=Preservative and frequent allergen;dmdm hydantoin=Formaldehyde-releasing preservative;witch hazel=Astringent that can irritate");
+add("Caution",DRYING,"alcohol denat=Fast-drying alcohol that can dehydrate or sting;alcohol=Drying alcohol;ethanol=Drying alcohol;isopropyl alcohol=Drying alcohol");
+const grp=(tag,flags,desc,names)=>names.split(";").forEach(n=>DB[n]=[desc,tag,flags]);
+grp("Neutral",[],"Emollient that softens and gives a smooth feel","cetyl ethylhexanoate;hydrogenated polydecene;hydrogenated polyisobutene;isononyl isononanoate;isoamyl laurate;coco-caprylate;coco-caprylate/caprate;dicaprylyl carbonate;dicaprylyl ether;c12-15 alkyl benzoate;diisostearyl malate;pentaerythrityl tetraethylhexanoate;triethylhexanoin;cetearyl ethylhexanoate;isodecyl neopentanoate;neopentyl glycol diheptanoate;diisopropyl sebacate;isohexadecane;c13-15 alkane;undecane;tridecane;squalene;tricaprylin;hydrogenated vegetable oil;ethylhexyl isononanoate;isotridecyl isononanoate;bis-diglyceryl polyacyladipate-2");
+grp("Neutral",CLOG,"Rich softener that may clog pores for some","isocetyl stearate;isostearyl isostearate;octyldodecyl myristate;myristyl lactate;ethylhexyl stearate;isostearyl neopentanoate;octyl stearate;isopropyl isostearate;oleic acid;lauric acid;myristic acid");
+grp("Neutral",[],"Silicone that smooths, blurs or helps wear","dimethiconol;cyclohexasiloxane;cyclomethicone;trisiloxane;amodimethicone;phenyl trimethicone;caprylyl methicone;cetyl dimethicone;dimethicone crosspolymer;vinyl dimethicone crosspolymer;dimethicone/vinyl dimethicone crosspolymer;trimethylsiloxysilicate;peg-10 dimethicone;cetyl peg/ppg-10/1 dimethicone;lauryl peg-9 polydimethylsiloxyethyl dimethicone;polymethylsilsesquioxane");
+grp("Beneficial",[],"Humectant that helps skin hold water","pentylene glycol;hexylene glycol;dipropylene glycol;propylene glycol;methylpropanediol;sorbitol;xylitol;glyceryl glucoside;methyl gluceth-20;peg-8;peg-32;hydrolyzed hyaluronic acid;sodium acetylated hyaluronate;sodium lactate;sucrose;glucose;diglycerin;peg/ppg-17/6 copolymer");
+grp("Neutral",[],"Emulsifier that blends oil and water, often helping rinse off makeup","peg-20 glyceryl triisostearate;peg-10 isostearate;peg-100 stearate;peg-40 stearate;peg-7 glyceryl cocoate;peg-60 hydrogenated castor oil;peg-40 hydrogenated castor oil;polysorbate 20;polysorbate 60;polysorbate 80;sorbitan isostearate;sorbitan stearate;sorbitan olivate;sorbitan sesquioleate;cetearyl olivate;cetearyl glucoside;ceteareth-20;steareth-2;steareth-21;polyglyceryl-3 diisostearate;polyglyceryl-10 laurate;polyglyceryl-2 triisostearate;glyceryl stearate se;lecithin;hydrogenated lecithin;potassium cetyl phosphate");
+grp("Neutral",[],"Cleansing agent that lifts away oil and dirt","cocamidopropyl betaine;coco-glucoside;decyl glucoside;lauryl glucoside;sodium cocoyl isethionate;sodium lauroyl sarcosinate;sodium cocoyl glycinate;disodium cocoamphodiacetate;sodium methyl cocoyl taurate;sodium lauroyl methyl isethionate");
+grp("Neutral",DRYING,"Foaming cleanser that can feel drying","sodium laureth sulfate;ammonium lauryl sulfate;sodium c14-16 olefin sulfonate");
+grp("Neutral",[],"Wax or texture agent that gives body and structure","polyethylene;synthetic wax;microcrystalline wax;cera alba;beeswax;candelilla wax;carnauba wax;ozokerite;paraffin;ceresin;hydroxyethylcellulose;sclerotium gum;acrylates/c10-30 alkyl acrylate crosspolymer;ammonium acryloyldimethyltaurate/vp copolymer;hydroxyethyl acrylate/sodium acryloyldimethyl taurate copolymer;sodium polyacrylate;polyacrylamide;magnesium aluminum silicate;disteardimonium hectorite;dextrin palmitate;nylon-12;vp/hexadecene copolymer;behenyl alcohol;myristyl alcohol");
+grp("Neutral",[],"Preservative that helps keep germs out","methylparaben;ethylparaben;propylparaben;butylparaben;sodium dehydroacetate;dehydroacetic acid;sorbic acid;triclosan");
+grp("Caution",IRR,"Preservative that can irritate some skin","imidazolidinyl urea;diazolidinyl urea;iodopropynyl butylcarbamate;benzalkonium chloride");
+grp("Neutral",[],"Helper that keeps the formula stable or balances pH","bht;sodium citrate;potassium hydroxide;tromethamine;tetrasodium edta;sodium phytate;phytic acid;sodium chloride;magnesium sulfate");
+grp("Neutral",[],"Color or shimmer ingredient","tin oxide;blue 1 lake;red 6;red 28 lake;yellow 6 lake;boron nitride;calcium aluminum borosilicate;synthetic fluorphlogopite");
+grp("Beneficial",[],"Skin-supporting antioxidant or soothing ingredient","tocopheryl acetate;ascorbyl palmitate;bakuchiol;hydroxyacetophenone;madecassic acid;asiatic acid;asiaticoside;ceramide ns;arginine");
+grp("Beneficial",DRYING,"Vitamin A form that can irritate at first","retinyl palmitate");
+grp("Neutral",[],"Helper that adjusts texture, pH or stability","potassium phosphate;dipotassium phosphate;aluminum hydroxide;aluminum starch octenylsuccinate;trihydroxystearin;dimethyl isosorbide;ethoxydiglycol;pentaerythrityl tetra-di-t-butyl hydroxyhydrocinnamate");
+grp("Neutral",[],"Emulsifier or softener that blends oil and water","behentrimonium methosulfate;sodium lauroyl lactylate;polyglyceryl-4 isostearate;polyglyceryl-3 methylglucose distearate;acetylated glycol stearate;glycereth-26;hydrogenated sunflower seed oil;moringa oleifera seed oil");
+grp("Beneficial",[],"Skin-conditioning ingredient","zinc gluconate;manganese gluconate;copper gluconate;palmitoyl tetrapeptide-7;hydrolyzed sodium hyaluronate;2,3-butanediol;polyquaternium-51");
+grp("Caution",IRR,"Scent ingredient and possible allergen","benzyl benzoate");
+const ALIAS={"ceramide 3":"ceramide np","helianthus annuus seed oil":"sunflower seed oil","vitis vinifera seed oil":"grapeseed oil","argania spinosa kernel oil":"argan oil","ricinus communis seed oil":"castor oil","olea europaea fruit oil":"olive oil","rosa canina fruit oil":"rosehip oil",aqua:"water",eau:"water",parfum:"fragrance",perfume:"fragrance",aroma:"fragrance","sd alcohol 40":"alcohol denat","vitamin e":"tocopherol","vitamin c":"ascorbic acid","vitamin b3":"niacinamide","butyl methoxydibenzoylmethane":"avobenzone","ethylhexyl methoxycinnamate":"octinoxate","cocos nucifera oil":"coconut oil","butyrospermum parkii butter":"shea butter","simmondsia chinensis seed oil":"jojoba oil","theobroma cacao seed butter":"cocoa butter","paraffinum liquidum":"mineral oil"};
+const GUESS=[[/paraben$/,"Preservative"],[/^ci ?\d{5}/,"Color pigment"],[/cone$|conol$|siloxane/,"Silicone that smooths"],[/^peg-|^ppg-|polysorbate|eth-\d/,"Emulsifier or texture helper"],[/acrylate|polymer|cellulose|gum$/,"Thickener or film former"],[/(flower|peel|leaf) oil$/,"Fragrant plant oil that may irritate","Caution",IRR],[/extract|juice|ferment/,"Plant or ferment extract"],[/oil$|butter$/,"Plant oil or butter that softens"],[/wax$|^cera /,"Wax that gives structure"],[/glycol$|diol$/,"Humectant or solvent"],[/peptide/,"Skin-conditioning peptide","Beneficial"],[/ceramide/,"Barrier lipid","Beneficial"],[/glucoside$|sulfate$|sulfonate$|isethionate$/,"Cleansing agent"]];
+function find(raw){
+ const s=raw.toLowerCase().replace(/[*\[\]]|\.$/g,"").replace(/\s*\d+(\.\d+)?\s*%/,"").replace(/\s+/g," ").trim();
+ const tries=[s,s.replace(/\(.*?\)/g," ").replace(/\s+/g," ").trim(),...(s.match(/\(([^)]+)\)/g)||[]).map(x=>x.slice(1,-1)),...s.split("/")];
+ for(const t of tries){const k=ALIAS[t]||t.replace(/\.$/,"");if(DB[k])return [k,...DB[k]]}
+ const g=GUESS.find(g=>g[0].test(tries[1]));
+ return g?[s,g[1]+" (identified by name type).",g[2]||"Neutral",g[3]]:[s,"Not recognized. Check the spelling or look it up.","Unknown"];
+}
+const P=(id,brand,name,shape,color,ing)=>({id,brand,name,shape,color,ing});
+const SEED=[
+P(1,"Dewberry Lab","Cloud Barrier Cream","jar","#f4a9bd","Water, Glycerin, Squalane, Ceramide NP, Cetearyl Alcohol, Niacinamide, Panthenol, Dimethicone, Phenoxyethanol"),
+P(2,"Petal & Pore","Clear Day BHA Toner","bottle","#a9d3ee","Water, Alcohol Denat, Salicylic Acid, Niacinamide, Glycerin, Centella Asiatica Extract, Phenoxyethanol"),
+P(3,"Maison Ruban","Rose Silk Skin Tint","tube","#e8b08f","Water, Dimethicone, Titanium Dioxide, Isopropyl Myristate, Glycerin, Iron Oxides, Mica, Fragrance, Phenoxyethanol"),
+P(4,"Sunday Fig","Mineral Veil SPF 40","tube","#f6d77a","Water, Zinc Oxide, Titanium Dioxide, Squalane, Glycerin, Sodium Hyaluronate, Tocopherol, Phenoxyethanol"),
+P(5,"Berry Kiss","Glossy Lip Balm","stick","#d9486c","Shea Butter, Coconut Oil, Squalane, Tocopherol, Mica, Fragrance, Limonene")];
+
+function list(p){
+ let t=p.ing.replace(/\r\n?/g,"\n").replace(/^(?:[\s\S]*?\bingredients\s*:|(?:[\s\S]*?\n)?[ \t]*(?:full )?ingredients(?: list)?[ \t]*\n)/i,"").replace(/\b(?:(?:in)?active |other )?ingredients\s*:|may contain|\+\/-/gi,",");
+ if(t.includes(","))t=t.replace(/\n+/g," ");
+ return t.split(/(?:(?<!\d),|,(?!\d))(?![^()]*\))|[;\n•|]/).map(s=>s.replace(/\s+/g," ").replace(/^[\s:]+|[\s.]+$/g,"")).filter(Boolean);
+}
+function judge(n,pf){
+ const [k,text,tag,flags=[]]=find(n);
+ const hit=flags.filter(t=>t===pf.skin||pf.concerns.includes(t));
+ const noted=k!=="water"&&pf.notes.toLowerCase().includes(k);
+ return {name:n,key:k,flags,noted,text:text.replace(/\.?$/,"."),tag:hit.length||noted?"Caution":tag,why:noted?"You mentioned this in your notes.":hit.length?"Watch out: "+hit.join(", ")+".":""};
+}
+const rate=(p,pf)=>list(p).map(n=>judge(n,pf));
+const cautions=(p,pf)=>rate(p,pf).filter(x=>x.tag==="Caution");
+function Link({p}){return p.link?html`<div><a class="badge" style=${{color:"#1F1B24"}} href=${p.link} target="_blank" rel="noopener">🔗 ${new URL(p.link).hostname.replace("www.","")} ↗</a></div>`:null}
+function Badge({p,pf}){
+ if(!list(p).length)return html`<span class="badge warn">No ingredients to check yet</span>`;
+ if(!pf.skin&&!pf.concerns.length&&!pf.notes)return html`<span class="badge warn">Add your skin profile in ⚙</span>`;
+ const n=cautions(p,pf).length,u=rate(p,pf).filter(x=>x.tag==="Unknown").length;
+ return html`<span class=${"badge"+(n||u?" warn":"")}>${n?"⚠ "+n+" to check for your skin":u?"No known flags":"✓ No flags for your profile"}${u?" · "+u+" not recognized":""}</span>`;
+}
+const PASTEL=["#f4a9bd","#a9d3ee","#f6d77a","#b9dfc3","#d5c2ee","#f7bfa0"];
+const KINDS=[["tube",/lip|spf|sunscreen|tint|foundation/i],["jar",/balm|baume|cream|moistur/i],["dropper",/serum|drops|niacinamide|booster/i],["pump",/cleanser|wash|lotion/i],["bottle",/toner|liquid|exfoliant|essence/i]];
+function Art({p}){
+ const [big,set]=useState(false),[bad,setBad]=useState(false),cls="art"+(big?" big":""),flip=()=>set(!big);
+ if(p.img&&!bad)return html`<img class=${cls} style=${{maxWidth:"100%",objectFit:"contain",borderRadius:16,border:"2px solid #e9b8c6",background:"#fff"}} src=${p.img} alt=${p.name} onError=${()=>setBad(true)} onClick=${flip}/>`;
+ const k=(KINDS.find(x=>x[1].test(p.name))||["bottle"])[0];
+ const c=PASTEL[[...p.brand+p.name].reduce((a,ch)=>a+ch.charCodeAt(0),0)%PASTEL.length];
+ const [x,y,w,ht]={jar:[14,66,92,68],dropper:[33,62,54,80],pump:[30,52,60,90],bottle:[38,42,44,100],tube:[32,20,56,108]}[k];
+ const ini=p.brand.replace(/[^a-z0-9 ]/gi,"").split(" ").filter(Boolean).map(s=>s[0]).join("").slice(0,3).toUpperCase();
+ const dark="#1F1B24";
+ return html`<div><svg class=${cls} viewBox="0 0 120 150" role="img" aria-label=${p.name+" illustration, click to zoom"} onClick=${flip}>
+ ${k==="jar"&&html`<rect x="18" y="46" width="84" height="22" rx="6" fill=${dark}/>`}
+ ${k==="dropper"&&html`<g fill=${dark}><rect x="51" y="12" width="18" height="30" rx="9"/><rect x="43" y="40" width="34" height="24" rx="4"/></g>`}
+ ${k==="pump"&&html`<g fill=${dark}><rect x="42" y="18" width="38" height="10" rx="4"/><rect x="55" y="26" width="10" height="18"/><rect x="45" y="42" width="30" height="12" rx="3"/></g>`}
+ ${k==="bottle"&&html`<rect x="47" y="20" width="26" height="24" rx="4" fill=${dark}/>`}
+ ${k==="tube"&&html`<rect x="40" y="126" width="40" height="18" rx="4" fill=${dark}/>`}
+ <path d=${k==="tube"?"M28 20h64l-6 108H34Z":`M${x+12} ${y}h${w-24}q12 0 12 12v${ht-24}q0 12-12 12h${24-w}q-12 0-12-12v${24-ht}q0-12 12-12z`} fill=${c} stroke=${dark} stroke-width="1.5"/>
+ <rect x="40" y=${k==="tube"?48:y+14} width="40" height="40" rx="6" fill="#FFFDFD"/>
+ <text x="60" y=${(k==="tube"?48:y+14)+22} text-anchor="middle" font-size="15" font-family="Georgia,serif" fill=${dark}>${ini}</text>
+ <text x="60" y=${(k==="tube"?48:y+14)+34} text-anchor="middle" font-size="8" fill=${dark}>${k==="pump"?"cleanser":k==="dropper"?"serum":k}</text></svg>
+ ${bad&&html`<div style=${{fontSize:14}}>Outside photo couldn't load here. Upload the photo file instead.</div>`}</div>`;
+}
+const Items=({p,pf,key_})=>html`<ul>${rate(p,pf).filter(x=>!key_||x.key!=="water").map((x,i)=>html`<li key=${i}><b>${x.name}</b> <span class=${"tag "+x.tag}>${x.tag}</span><div>${x.text} ${x.why&&html`<b>${x.why}</b>`}</div></li>`)}</ul>`;
+
+function useStore(k,init){
+ const [v,set]=useState(()=>{try{const s=localStorage.getItem("bc_"+k);return s?JSON.parse(s):init}catch(e){return init}});
+ useEffect(()=>{try{localStorage.setItem("bc_"+k,JSON.stringify(v))}catch(e){}},[v]);
+ return [v,set];
+}
+const tile=`<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><path d='M30 35q15-10 28 0q2 20-14 32q-16-12-14-32z' fill='#f29bae'/><path d='M36 34l8-10 8 10z' fill='#8fbf8a'/><g fill='#fff'><circle cx='40' cy='45' r='2'/><circle cx='49' cy='50' r='2'/></g><path d='M120 110l-22-12v24zm0 0l22-12v24zm0 0l-10 28m10-28l10 28' fill='#e9a9c0' stroke='#e9a9c0' stroke-width='3'/><g fill='#f7c6d0'><circle cx='140' cy='32' r='7'/><circle cx='152' cy='40' r='7'/><circle cx='147' cy='54' r='7'/><circle cx='133' cy='54' r='7'/><circle cx='128' cy='40' r='7'/></g><circle cx='140' cy='44' r='5' fill='#f6d77a'/></svg>`;
+const BGS={"Coquette Strawberry (Default)":`#fff3ee url("data:image/svg+xml,${encodeURIComponent(tile)}")`,"Calm Solid Sky Blue":"#cfe6f7","Soft Cream":"#f8f0dc","High-Contrast Pure White":"#ffffff"};
+
+function Modal({close,title,children}){
+ useEffect(()=>{const f=e=>e.key==="Escape"&&close();addEventListener("keydown",f);return()=>removeEventListener("keydown",f)},[]);
+ return html`<div class="shade" onClick=${e=>e.target===e.currentTarget&&close()}><div class="card" role="dialog" aria-modal="true" aria-label=${title}><div class="row" style=${{justifyContent:"space-between"}}><h2>${title}</h2><button onClick=${close}>Close</button></div>${children}</div></div>`;
+}
+const PRESETS=[
+["CeraVe","Hydrating Facial Cleanser","https://www.target.com/p/cerave-174-hydrating-facial-cleanser-12oz/-/A-13977968","Water, Glycerin, Cetearyl Alcohol, PEG-40 Stearate, Stearyl Alcohol, Potassium Phosphate, Ceramide NP, Ceramide AP, Ceramide EOP, Carbomer, Glyceryl Stearate, Behentrimonium Methosulfate, Sodium Lauroyl Lactylate, Sodium Hyaluronate, Cholesterol, Phenoxyethanol, Disodium EDTA, Dipotassium Phosphate, Tocopherol, Phytosphingosine, Xanthan Gum, Cetyl Alcohol, Polysorbate 20, Ethylhexylglycerin"],
+["The Ordinary","Niacinamide 10% + Zinc 1% Serum","https://well.ca/products/the-ordinary-niacinamide-10-zinc_123675.html?view_all=1","Aqua (Water), Niacinamide, Pentylene Glycol, Zinc PCA, Dimethyl Isosorbide, Tamarindus Indica Seed Gum, Xanthan Gum, Isoceteth-20, Ethoxydiglycol, Phenoxyethanol, Chlorphenesin"],
+["La Roche-Posay","Cicaplast Balm B5","https://well.ca/products/la-roche-posay-cicaplast-baume-b5_214184.html","Water, Hydrogenated Polyisobutene, Dimethicone, Glycerin, Butyrospermum Parkii (Shea) Butter, Panthenol, Aluminum Starch Octenylsuccinate, Butylene Glycol, Propanediol, Cetyl PEG/PPG-10/1 Dimethicone, Trihydroxystearin, Zinc Gluconate, Madecassoside, Manganese Gluconate, Silica, Aluminum Hydroxide, Magnesium Sulfate, Disodium EDTA, Copper Gluconate, Citric Acid, Acetylated Glycol Stearate, Polyglyceryl-4 Isostearate, Tocopherol, Pentaerythrityl Tetra-di-t-butyl Hydroxyhydrocinnamate, CI 77891"],
+["e.l.f.","Holy Hydration! Makeup Melting Cleansing Balm","https://www.elfcosmetics.com/holy-hydration-cleansing-balm/59910.html","Cetyl Ethylhexanoate, Caprylic/Capric Triglyceride, Hydrogenated Polydecene, PEG-20 Glyceryl Triisostearate, Polyethylene, PEG-10 Isostearate, Helianthus Annuus Seed Oil, Hydrogenated Sunflower Seed Oil, Palmitoyl Tripeptide-1, Palmitoyl Tetrapeptide-7, Ceramide NP, Ceramide AP, Ceramide EOP, Hydrolyzed Sodium Hyaluronate, Phytosphingosine, Glycerin, Butylene Glycol, Water, Polysorbate 20, Carbomer, Xanthan Gum, Cholesterol, Sodium Lauroyl Lactylate, Phenoxyethanol, Ethylhexylglycerin, Caprylyl Glycol, Geraniol, Linalool, Parfum"],
+["Paula's Choice","2% BHA Liquid Exfoliant","https://www.kohls.com/product/prd-5054628/skin-perfecting-2-bha-liquid-exfoliant.jsp","Water (Aqua), Methylpropanediol, Butylene Glycol, Salicylic Acid, Polysorbate 20, Camellia Oleifera (Green Tea) Leaf Extract, Sodium Hydroxide, Tetrasodium EDTA"],
+["Glow Recipe","Watermelon Glow Niacinamide Dew Drops","https://www.sephora.com/product/glow-recipe-watermelon-glow-niacinamide-dew-drops-P466123","Water, Propanediol, Glycereth-26, Glycerin, Niacinamide, 2,3-Butanediol, 1,2-Hexanediol, Cetyl Ethylhexanoate, Citrullus Lanatus Fruit Extract, Sodium Hyaluronate, Eclipta Prostrata Extract, Melia Azadirachta Leaf Extract, Polyglyceryl-3 Methylglucose Distearate, Tromethamine, Glyceryl Stearate, Carbomer, Acrylates/C10-30 Alkyl Acrylate Crosspolymer, Ethylhexylglycerin, Xanthan Gum, Polyquaternium-51, Moringa Oleifera Seed Oil, Fragrance, Benzyl Benzoate"]];
+function Add({close,add,requeue}){
+ const [f,set]=useState({brand:"",name:"",ing:"",img:"",url:"",link:"",label:""}),[msg,say]=useState("");
+ const up=k=>e=>set({...f,[k]:e.target.value});
+ const file=key=>x=>{if(!x||!x.type.startsWith("image/"))return say("Choose an image file.");const r=new FileReader();r.onload=()=>{const im=new Image();im.onerror=()=>say("That image format can't be shown here. Try JPG or PNG.");im.onload=()=>{const max=key==="img"?600:1400,k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=im.width*k;c.height=im.height*k;const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);const data=c.toDataURL("image/jpeg",.82);set(o=>({...o,[key]:data}));say("")};im.src=r.result};r.readAsDataURL(x)};
+ const drop=(key,text)=>html`<label class="drop" style=${{display:"block"}} onDragOver=${e=>e.preventDefault()} onDrop=${e=>{e.preventDefault();file(key)(e.dataTransfer.files[0])}}><b>${text}</b><br/><input type="file" accept="image/*" onChange=${e=>file(key)(e.target.files[0])}/></label>`;
+ const web=s=>{try{const u=new URL(/^https?:\/\//i.test(s)?s:"https://"+s);return u.hostname.includes(".")?u.href:null}catch(e){return null}};
+ const pick=i=>{const [brand,name,link,ing]=PRESETS[i]||[];if(ing){set(o=>({...o,brand,name,link,ing}));say("Filled in. Press “Add to deck”.")}};
+ const save=()=>{let ing=f.ing.trim(),link=f.link.trim(),url=f.url.trim();if(/^https?:\/\/\S+$/i.test(ing)){link=ing;ing=""}
+  if(link&&!(link=web(link)))return say("That store link doesn't look right.");
+  if(url&&!(url=web(url)))return say("That image URL doesn't look right.");
+  if(!ing&&!link&&!f.img&&!url)return say("Add an ingredient list, photo or link.");
+  add({brand:f.brand||"My brand",name:f.name||"My product",ing,link,img:f.img||url,id:Date.now()});close()};
+ return html`<${Modal} title="Add a product" close=${close}>
+ <label><b>⚡ Quick-Add Real Products</b><select value="" onChange=${e=>pick(+e.target.value)}><option value="" disabled>Choose a real product…</option>${PRESETS.map((p,i)=>html`<option key=${i} value=${i}>${p[0]} — ${p[1]}</option>`)}</select></label>
+ <p style=${{fontSize:15}}>Lists were copied from online ingredient databases and retailers. Formulas vary by region and change, so check your pack.</p>
+ <p role="alert"><b>${msg}</b></p>${msg.startsWith("Filled")&&html`<button class="main" onClick=${save}>Add to deck</button>`}
+ <label>Brand<input value=${f.brand} onChange=${up("brand")}/></label><label>Product name<input value=${f.name} onChange=${up("name")}/></label>
+ ${drop("img","Upload Product Photo")}${f.img&&html`<img src=${f.img} style=${{maxHeight:120}} alt="Product preview"/>`}
+ <label>Or paste an image URL<input value=${f.url} onChange=${up("url")}/><span style=${{fontSize:14}}>This preview blocks most outside images, so an uploaded file works best.</span></label>
+ ${drop("label","Upload Ingredient Label Photo")}
+ ${f.label&&html`<div><div class="scroll" style=${{maxHeight:260}}><img src=${f.label} alt="Your ingredient label" style=${{width:"100%"}}/></div><p>This app can't read the photo yet. Copy the text with your phone (Live Text or Google Lens), or type it below while you look.</p></div>`}
+ <button onClick=${()=>set({...f,brand:"Demo",name:"Sample Scan Cream",ing:"INGREDIENTS: Water, Glycerin, Shea Butter, Isopropyl\nMyristate, Niacinamide, Phenoxyethanol, Fragrance."})}>Fill a sample scan (demo, not your photo)</button>
+ <label>Ingredient list<textarea rows="4" value=${f.ing} onChange=${up("ing")}/></label><label>Store link<input value=${f.link} onChange=${up("link")}/></label>
+ <p role="alert"><b>${msg}</b></p><button class="main" onClick=${save}>Add to deck</button>
+ <h3 style=${{marginTop:18}}>Or review a sample again</h3><div class="row">${SEED.map(p=>html`<button key=${p.id} onClick=${()=>{requeue(p.id);close()}}>${p.name}</button>`)}</div><//>`;
+}
+function Deck({items,pf,swipe,undo,canUndo,openAdd,reset,view}){
+ const p=items[0],[dx,setDx]=useState(0),start=useRef(null),busy=useRef(false);
+ const go=side=>{if(busy.current||!p)return;busy.current=true;setDx(side*600);setTimeout(()=>{swipe(p.id,side>0);setDx(0);busy.current=false},260)};
+ const drag={onPointerDown:e=>{if(e.target.closest("button"))return;start.current=e.clientX;e.currentTarget.setPointerCapture(e.pointerId)},
+  onPointerMove:e=>start.current!==null&&setDx(e.clientX-start.current),
+  onPointerUp:e=>{if(start.current===null)return;const d=e.clientX-start.current;start.current=null;Math.abs(d)>90?go(Math.sign(d)):setDx(0)},
+  onPointerCancel:()=>{start.current=null;setDx(0)}};
+ return html`<div><div class="row" style=${{justifyContent:"center",marginBottom:12}}><button disabled=${!canUndo} onClick=${undo}>↶ Undo last swipe</button><button class="main" onClick=${openAdd}>+ Add product</button><button onClick=${openAdd}>⚡ Quick Add Real Product</button></div>
+ ${!p?html`<div class="card" style=${{textAlign:"center"}}><h2>List ended!</h2><p>You've reviewed every product.</p><div class="row" style=${{justifyContent:"center"}}><button onClick=${reset}>Reset deck</button><button class="main" onClick=${view}>View saved items</button></div></div>`:
+ html`<div class="deck" key=${p.id} style=${{transform:`translateX(${dx}px) rotate(${dx/60}deg)`,opacity:Math.abs(dx)>500?0:1}}>
+ <div class="stack"><div class="card"><${Art} p=${p}/><div>${p.brand}</div><h2>${p.name}</h2><${Badge} p=${p} pf=${pf}/><${Link} p=${p}/></div><div class="card"><h3>Full ingredient list</h3><div class="scroll" tabIndex="0" style=${{maxHeight:150}}>${p.ing||"None added yet."}</div></div></div>
+ <div class="handle" ...${drag} aria-label="Swipe zone"><button onClick=${()=>go(-1)} aria-label="Pass">←</button><b>⇆ drag</b><button onClick=${()=>go(1)} aria-label="Save">→</button></div>
+ <div class="card"><h3>What's in it?</h3><div class="scroll" tabIndex="0" style=${{maxHeight:480}}><${Items} p=${p} pf=${pf}/></div></div></div>`}</div>`;
+}
+function Compare({saved,pf}){
+ const [a,setA]=useState(saved[0]?.id),[b,setB]=useState(saved[1]?.id);
+ if(saved.length<2)return html`<div class="card"><h2>Save two products first</h2><p>Swipe right on at least two in “What's In It?”.</p></div>`;
+ const A=saved.find(p=>p.id===a)||saved[0],B=saved.find(p=>p.id===b&&p!==A)||saved.find(p=>p!==A);
+ const top=(p,set,other,c)=>html`<div class=${"card "+c}><select aria-label="Choose product" value=${p.id} onChange=${e=>set(+e.target.value)}>${saved.filter(x=>x!==other).map(x=>html`<option key=${x.id} value=${x.id}>${x.name}</option>`)}</select><${Art} key=${p.id} p=${p}/><h2>${p.name}</h2><div>${p.brand}</div><${Link} p=${p}/></div>`;
+ const low=(p,c)=>html`<div class=${"card scroll "+c} tabIndex="0"><h3>${p.name}</h3><${Badge} p=${p} pf=${pf}/><${Items} p=${p} pf=${pf} key_=${true}/></div>`;
+ return html`<div class="grid2">${top(A,setA,B,"q1")}${top(B,setB,A,"q2")}${low(A,"q3")}${low(B,"q4")}</div>`;
+}
+
+const TRIG=/\?|skin|break ?out|clog|pore|acne|irritat|fragrance|dry|oily|sensitive|worth it|compare|match/i;
+const WORRY=[["pore-clogging",CLOG.slice(0,1),/break|clog|pore|acne/],["irritating",IRR,/sensitiv|redness|sting|irritat|fragrance/],["drying",["Dry","Dryness"],/dry/],["heavy or clogging for oily skin",["Oily"],/oily|greasy/]];
+function answer(q,saved,pf){
+ if(!saved.length)return ["Save a product first and I can check its ingredients for you."];
+ const s=q.toLowerCase();let ps=saved.filter(p=>s.includes(p.name.toLowerCase()));
+ const type=[[/moistur|cream/,/cream|moistur|lotion/i],[/toner/,/toner/i],[/tint|foundation/,/tint|foundation/i],[/spf|sunscreen/,/spf|sunscreen/i],[/balm|lip/,/balm|lip/i]].find(t=>t[0].test(s));
+ if(!ps.length&&type)ps=saved.filter(p=>type[1].test(p.name));
+ if(!ps.length||/compare/.test(s))ps=saved;
+ const mine=[pf.skin,...pf.concerns].filter(Boolean);
+ let ws=WORRY.filter(w=>w[2].test(s)||w[1].some(t=>mine.includes(t)));if(!ws.length)ws=WORRY.slice(0,3);
+ const out=ps.map(p=>{const r=rate(p,pf);if(!r.length)return p.name+": no ingredient list saved, so I can't check it.";
+  const bits=ws.map(w=>{const h=r.filter(x=>x.flags.some(t=>w[1].includes(t)));return h.length?w[0]+": "+h.map(x=>x.name).join(", "):"no known "+w[0]+" ingredients"});
+  const n=r.filter(x=>x.noted),u=r.filter(x=>x.tag==="Unknown"),g=r.filter(x=>x.tag==="Beneficial").slice(0,3);
+  if(n.length)bits.push("in your notes: "+n.map(x=>x.name).join(", "));
+  if(u.length)bits.push("not recognized: "+u.map(x=>x.name).join(", "));
+  return p.name+": "+bits.join("; ")+(g.length?". Helpful: "+g.map(x=>x.name).join(", "):"")+"."});
+ if(/worth/.test(s))out.push("Worth it depends on price and need: does it do a job nothing else you own does?");
+ out.push(pf.skin?"Your skin type: "+pf.skin+". A patch test for a few days is the safest check.":"Add your skin profile in ⚙ for a closer match. Patch test anything new.");
+ return out;
+}
+function Choose({saved,pf,demo}){
+ const [text,setText]=useStore("note","I like this moisturizer, but what if it doesn't match my skin or clogs my pores?");
+ const [caret,setCaret]=useState(-1),[hide,setHide]=useState(""),mirror=useRef(),ta=useRef();
+ const parts=text.match(/[^.!?\n]+[.!?]*|[.!?\n]+/g)||[];let at=0,active=-1;
+ const hits=parts.map((t,i)=>{const s=at;at+=t.length;const h=TRIG.test(t);if(h&&(active<0||caret>=s))active=i;return h});
+ const q=active<0?"":parts[active].trim();
+ useEffect(()=>{if(ta.current)mirror.current.scrollTop=ta.current.scrollTop},[text,active]);
+ const touch=e=>{setCaret(e.target.selectionStart);setHide("")};
+ return html`<div class="choose"><div class="card scroll" style=${{maxHeight:520}}><h2>Saved products</h2>${!saved.length&&html`<p>Nothing saved yet. Swipe right to save.</p>`}${saved.map(p=>html`<div key=${p.id} style=${{marginBottom:14}}><b>${p.name}</b><div>${rate(p,pf).filter(x=>x.name!=="Water"&&x.tag!=="Neutral").slice(0,5).map((x,i)=>html`<span key=${i} title=${x.text+" "+x.why} class=${"pill "+x.tag}>${x.tag==="Caution"?"⚠ ":""}${x.name}</span>`)}</div></div>`)}</div>
+ <div class="card"><h2>Think out loud</h2><p>Type a doubt. Blue underlines get a helper note; click one to switch.</p>
+ <div class="row" style=${{marginBottom:10}}><button class="main" onClick=${()=>{demo();setText("Will this clog my pores or irritate my skin?");setCaret(-1);setHide("")}}>▶ Try the example</button></div>
+ <p style=${{fontSize:15}}>If nothing is saved or no profile is set, the example adds two sample products and a Sensitive, Acne profile.</p>
+ <div class="pad"><div class="mirror" ref=${mirror} aria-hidden="true">${parts.map((t,i)=>hits[i]?html`<mark key=${i} data-on=${i===active?1:undefined}>${t}</mark>`:t)}${"\n "}</div>
+ <textarea ref=${ta} aria-label="Your thoughts" value=${text} onChange=${e=>{setText(e.target.value);touch(e)}} onSelect=${e=>setCaret(e.target.selectionStart)} onClick=${touch} onScroll=${e=>{mirror.current.scrollTop=e.target.scrollTop}}/></div>
+ ${q&&hide!==q&&html`<div class="card help" aria-live="polite"><div class="row" style=${{justifyContent:"space-between"}}><b>✿ Berry helper</b><button onClick=${()=>setHide(q)}>Dismiss</button></div>${answer(q,saved,pf).map((l,i)=>html`<p key=${i}>${l}</p>`)}</div>`}</div></div>`;
+}
+
+function App(){
+ const [prods,setProds]=useStore("prods",SEED),[saved,setS]=useStore("saved",[]),[passed,setX]=useStore("passed",[]),[hist,setH]=useStore("hist",[]);
+ const [pf,setPf]=useStore("profile",{skin:"",concerns:[],notes:""}),[bg,setBg]=useStore("bg",Object.keys(BGS)[0]);
+ const [mode,setMode]=useState(0),[open,setOpen]=useState("");
+ useEffect(()=>{document.body.style.background=BGS[bg]},[bg]);
+ const by=ids=>ids.map(i=>prods.find(p=>p.id===i)).filter(Boolean);
+ const drop=id=>{setS(a=>a.filter(i=>i!==id));setX(a=>a.filter(i=>i!==id))};
+ const put=(id,keep)=>{drop(id);(keep?setS:setX)(a=>[...a,id])};
+ const requeue=id=>{drop(id);setH(h=>h.filter(i=>i!==id));setProds(a=>[a.find(p=>p.id===id),...a.filter(p=>p.id!==id)])};
+ const modes=["What's In It?","Side-by-Side Comparison","What Do I Choose?"],close=()=>setOpen("");
+ const isSaved=open==="saved",shown=by(isSaved?saved:passed);
+ return html`<div class="wrap"><header><button aria-label="Open menu" onClick=${()=>setOpen("menu")}>☰</button><h1>🍓 BerryClear</h1><button aria-label="Settings" onClick=${()=>setOpen("set")}>⚙</button></header>
+ <nav class="tabs" aria-label="Modes">${modes.map((m,i)=>html`<button key=${m} class=${i===mode?"main":""} aria-current=${i===mode?"page":undefined} onClick=${()=>setMode(i)}>${i===2?"💭 Thought Helper: ":""}${m}</button>`)}</nav>
+ ${mode===0?html`<${Deck} items=${prods.filter(p=>!saved.includes(p.id)&&!passed.includes(p.id))} pf=${pf} canUndo=${hist.length>0}
+   swipe=${(id,k)=>{put(id,k);setH(h=>[...h,id])}} undo=${()=>{const id=hist[hist.length-1];requeue(id)}} openAdd=${()=>setOpen("add")}
+   reset=${()=>{setS([]);setX([]);setH([])}} view=${()=>setOpen("saved")}/>`:mode===1?html`<${Compare} saved=${by(saved)} pf=${pf}/>`:html`<${Choose} saved=${by(saved)} pf=${pf} demo=${()=>{if(!saved.length){setS([3,5]);setX(a=>a.filter(i=>i!==3&&i!==5))}if(!pf.skin&&!pf.concerns.length)setPf({...pf,skin:"Sensitive",concerns:["Acne"]})}}/>`}
+ <p class="card" style=${{marginTop:14,fontSize:15,padding:12}}>Sample brands are made up. Flags are general guidance, not medical advice; see a dermatologist for reactions or allergies.</p>
+ <div class="bar"><button onClick=${()=>setOpen("passed")}>Passed: ${passed.length}</button><button onClick=${()=>setOpen("saved")}>Saved: ${saved.length}</button></div>
+ ${open==="menu"&&html`<div class="shade" onClick=${close}></div><nav class="side"><h2>Menu</h2>${modes.map((m,i)=>html`<button key=${m} class=${i===mode?"main":""} onClick=${()=>{setMode(i);close()}}>${m}</button>`)}<button onClick=${close}>Close</button></nav>`}
+ ${(open==="saved"||open==="passed")&&html`<div class="shade" style=${{background:"#fff3f5"}}><button onClick=${close}>← Return to main page</button><div class="card" style=${{marginTop:14}}><h2>${isSaved?"Saved":"Passed"} items</h2>${!shown.length&&html`<p>Nothing here yet.</p>`}<ul>${shown.map(p=>html`<li key=${p.id} class="row" style=${{justifyContent:"space-between"}}><span><b>${p.name}</b><br/>${p.brand}</span><button onClick=${()=>put(p.id,!isSaved)}>Move to ${isSaved?"Passed":"Saved"}</button></li>`)}</ul></div></div>`}
+ ${open==="add"&&html`<${Add} close=${close} requeue=${requeue} add=${p=>setProds(a=>[p,...a])}/>`}
+ ${open==="set"&&html`<${Modal} title="Settings" close=${close}><label>Background<select value=${bg} onChange=${e=>setBg(e.target.value)}>${Object.keys(BGS).map(k=>html`<option key=${k}>${k}</option>`)}</select></label>
+  <h3 style=${{marginTop:16}}>Things to know about me</h3><p>Stays in this browser only.</p><label>Skin type<select value=${pf.skin} onChange=${e=>setPf({...pf,skin:e.target.value})}><option value="">Not set</option>${["Dry","Oily","Combination","Sensitive","Normal"].map(k=>html`<option key=${k}>${k}</option>`)}</select></label>
+  ${["Acne","Redness","Dryness","Texture","Fragrance-Free"].map(c=>html`<label key=${c}><input type="checkbox" checked=${pf.concerns.includes(c)} onChange=${()=>setPf({...pf,concerns:pf.concerns.includes(c)?pf.concerns.filter(x=>x!==c):[...pf.concerns,c]})}/> ${c}</label>`)}
+  <label>Additional things you want us to know<textarea rows="3" value=${pf.notes} onChange=${e=>setPf({...pf,notes:e.target.value})}/></label><//>`}
+ </div>`;
+}
+ReactDOM.createRoot(document.getElementById("root")).render(html`<${App}/>`);
+</script></body></html>
